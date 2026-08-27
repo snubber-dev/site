@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>snubber — keeps settled things settled</title>
+<meta name="description" content="Keeps settled things settled in a repository worked on with agents. A CLI and a GitHub Action." />
+<link rel="canonical" href="https://snubber.dev/" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://snubber.dev" />
+<meta property="og:title" content="snubber — keeps settled things settled" />
+<meta property="og:description" content="A record for a repository worked on with agents: Decisions, the Evidence behind them, and the Work they gate. A CLI and a GitHub Action." />
+<meta property="og:image" content="https://snubber.dev/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<!-- Theme, before first paint. Anything that runs later shows the wrong ground first. -->
+<script>
+  try {
+    var t = localStorage.getItem('snubber-theme');
+    if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="bar">
+    <span class="wordmark"><span class="wordmark-name">snubber</span><span class="wordmark-tld">.dev</span></span>
+    <span class="bar-right">
+      <span>0.1.0</span>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme">theme</button>
+    </span>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Keeps settled things settled in a repository worked on with agents.</h1>
+</section>
+
+<div class="band" aria-hidden="true">
+  <pre>Open questions (7)
+  R-D-scope-ceiling             Scope is one line, and a real project may not fit
+  R-D-unfalsifiable-decisions   Must an open Decision declare what settles it
+  R-D-mirrors-vs-generation     Checked duplication in the spec, or generation
+  R-D-reproducible-counts       …
+  R-D-rule-inputs               …
+  R-D-name-anchors              …
+  R-D-unreadable-version        …
+
+Leaned on and never verified (0 assumed, 0 reported)
+
+Work in flight (0)
+
+Scope that does not hold (1)
+  R-D-evidence-lineage          record/evidence/**   (gated — M-14 cannot see it yet)</pre>
+</div>
+
+<main>
+
+  <section class="prose">
+    <p class="lead">A project accumulates decisions faster than it accumulates ways to keep them. Three months on, nobody can say whether a thing was decided, drifted, or was never settled at all — and a settled thing quietly unsettled surfaces as a surprise rather than a red.</p>
+    <p class="body">snubber gives a repository a record: Decisions, the Evidence behind them, and the Work they gate, written as Markdown files that live and travel with the code they govern. <code>snubber check</code> compares the record against the tree and fails when the two disagree. The format is the point; the tool enforces it.</p>
+  </section>
+
+  <section class="rail">
+    <div class="note">
+      <p class="eyebrow">Status, plainly</p>
+      <p>A git repository is required — the repository is what git reports present and not ignored, so no git is an error, not a fallback. Below <code>1.0.0</code> the format is not stable: a minor bump may fail a record that conforms today.</p>
+    </div>
+    <dl class="facts">
+      <div><dt>node</dt><dd>&gt;=22.18</dd></div>
+      <div><dt>package</dt><dd>snubber@0.1.0</dd></div>
+      <div><dt>action</dt><dd>snubber-dev/snubber@v0.1.0</dd></div>
+      <div><dt>licence</dt><dd>MIT</dd></div>
+    </dl>
+  </section>
+
+  <section class="section first">
+    <h2>Try it</h2>
+    <div class="term">
+      <button class="copy" type="button" data-copy>copy</button>
+      <pre>npx snubber init      # seed record/ in the current repository
+npx snubber check     # 0 clean, 1 violations, 2 the tool could not run
+npx snubber board     # the computed view of the record's state</pre>
+    </div>
+    <div class="after-term">
+      <p class="body-sm">The exit code is the whole external contract. Every error names what was not understood and the way out.</p>
+      <div class="codes">
+        <div><p class="code-num">0</p><p class="code-label">clean</p></div>
+        <div><p class="code-num">1</p><p class="code-label">violations</p></div>
+        <div><p class="code-num">2</p><p class="code-label">the tool could not run</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>As an action</h2>
+    <div class="term">
+      <button class="copy" type="button" data-copy>copy</button>
+      <pre class="loose">on: pull_request
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: snubber-dev/snubber@v0.1.0</pre>
+    </div>
+    <p class="body-sm trail">It runs the check on a pull request and posts the board to the step summary. There is deliberately no floating major tag — consumers pin an exact version.</p>
+  </section>
+
+  <section class="section">
+    <h2>What a record looks like</h2>
+    <div class="records">
+      <figure>
+        <figcaption>record/decisions/R-D-fail-closed.md</figcaption>
+        <pre># R-D-fail-closed — Unrecognised
+  input is an error, everywhere
+
+**Status.** `closed`
+**Opened.** 2026-08-23
+
+## Closed — 2026-08-23
+
+**Ruling.** Unrecognised input is an
+error: name what was not understood
+and exit non-zero, at every site.
+**Scope.** `src/cli.ts`, `src/check.ts`,
+`src/runtime.ts`, `src/format.ts`</pre>
+      </figure>
+      <figure>
+        <figcaption>npx snubber board</figcaption>
+        <pre>Open questions (7)
+  R-D-scope-ceiling  Scope is one
+    line, and a real project may
+    not fit
+  R-D-unfalsifiable-decisions  Must
+    an open Decision declare what
+    settles it
+  …
+
+Work in flight (0)
+
+Scope that does not hold (1)
+  R-D-evidence-lineage
+    record/evidence/**  (gated)</pre>
+      </figure>
+    </div>
+    <p class="body-sm trail">The published package ships the checker and the spec, never a record: a record travels with its repository, not with the tool.</p>
+  </section>
+
+</main>
+
+<div class="vignette">
+  <div class="vignette-frame">
+    <div class="vignette-image">
+      <picture>
+        <source srcset="/assets/garden.webp" type="image/webp" />
+        <img src="/assets/garden.png" alt="" aria-hidden="true" decoding="async" width="1680" height="720" />
+      </picture>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="bar">
+    <a href="https://github.com/snubber-dev/snubber">GitHub</a>
+    <a href="https://www.npmjs.com/package/snubber">npm</a>
+    <span class="licence">MIT</span>
+  </div>
+</footer>
+
+<script src="/site.js" defer></script>
+</body>
+</html>

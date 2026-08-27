@@ -1,0 +1,13 @@
+# There is no build. Nothing here is generated at deploy time, so this file
+# only keeps machine litter out.
+
+.DS_Store
+._*
+*.swp
+
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+*.log
